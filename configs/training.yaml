@@ -1,0 +1,33 @@
+# Training hyper-parameters, as reported in the paper.
+stage1:
+  data: trajectories 0-2499 (development split)
+  optimiser: Adam
+  learning_rate: 8.0e-4
+  epochs: 30
+  batch_size: 512
+  trajectories: 2500
+  yaw_augmentation: true
+  loss: Gaussian-mixture negative log-likelihood + best-mode displacement
+
+stage1b:
+  initialisation: stage1
+  planner: training            # configs/planner_training.yaml
+  iterations: 70
+  batch_size: 16
+  episode_steps: 20
+  learning_rate: 1.0e-4
+  loss: displacement anchor only
+
+stage2:
+  initialisation: stage1
+  planner: training
+  iterations: 70
+  batch_size: 16
+  episode_steps: 20
+  learning_rate: 1.0e-4
+  objective: task-aligned closed-loop loss
+  coefficients:
+    separation: 3.5            # realised as 3.0 on the barrier penalty and -0.5 on its complement
+    terminal_displacement: 0.05
+    control_effort: 0.01
+    displacement_anchor: 0.12
